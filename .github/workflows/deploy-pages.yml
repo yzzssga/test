@@ -1,0 +1,41 @@
+name: CI/CD 自动校验并部署到 GitHub Pages
+
+on:
+  push:
+    branches: [main, 'ci-test/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+      - name: 校验静态文件是否存在
+        run: |
+          if [ -f "dist/index.html" ]; then
+            echo "OK: dist/index.html exists."
+          else
+            echo "ERROR: dist/index.html is missing. Deployment stopped."
+            exit 1
+          fi
+
+  deploy-to-pages:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+      - name: 部署到 GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
