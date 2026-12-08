@@ -20,8 +20,12 @@ app.get('/api/hello', (_req, res) => {
 })
 
 app.get('/health', (_req, res) => {
-  // 故障注入演练：临时返回 503，验证健康检查失败时自动回滚
-  res.status(503).send('unhealthy')
+  // 故障注入演练：仅生产环境（systemd 设置 NODE_ENV=production）返回 503，
+  // CI 测试环境仍返回 200，确保构建通过、在部署后健康检查阶段才失败
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(503).send('unhealthy')
+  }
+  res.status(200).send('ok')
 })
 
 app.get('/api/version', (_req, res) => {
