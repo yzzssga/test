@@ -1,9 +1,10 @@
 name: Build and Deploy Full Stack to ECS
 
-# 实验四模板：需要自行准备 ECS、SSH Secrets 与 systemd/Nginx 后才可启用。
-# 未配置 Secrets 时该工作流会失败，因此默认不随 push 触发。
+# 实验四：ECS 已初始化、Secrets 已配置，随 main push 自动部署，也允许手动触发。
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
