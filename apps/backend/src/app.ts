@@ -20,7 +20,8 @@ app.get('/api/hello', (_req, res) => {
 })
 
 app.get('/health', (_req, res) => {
-  res.status(200).send('ok')
+  // 故障注入演练：临时返回 503，验证健康检查失败时自动回滚
+  res.status(503).send('unhealthy')
 })
 
 app.get('/api/version', (_req, res) => {
