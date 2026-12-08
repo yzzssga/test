@@ -51,6 +51,7 @@ jobs:
           npm test
           npm run build
           test -f dist/server.js
+          printf '%s' "$COMMIT_SHA" > dist/version.txt
 
       - name: Configure trusted SSH connection
         run: |
